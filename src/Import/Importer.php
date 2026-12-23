@@ -118,6 +118,55 @@ class Importer
         return $this->apply($lines, $by);
     }
 
+    /**
+     * joedixon/laravel-translation's database driver: a languages table and a
+     * translations table (language_id, group, key, value). "single" (or no
+     * group) is the JSON file; "{package}::{file}" is a package's lines.
+     * Table names come from its config/translation.php when it is still
+     * there, else its defaults.
+     */
+    public function fromJoeDixon(?string $languagesTable = null, ?string $translationsTable = null, ?string $connection = null, ?Authenticatable $by = null): ImportResult
+    {
+        $languagesTable ??= $this->setting('translation.database.languages_table', 'languages');
+        $translationsTable ??= $this->setting('translation.database.translations_table', 'translations');
+        $connection ??= $this->setting('translation.database.connection', '') ?: null;
+
+        try {
+            $rows = DB::connection($connection)->table($translationsTable)
+                ->join($languagesTable, $languagesTable.'.id', '=', $translationsTable.'.language_id')
+                ->whereNotNull($translationsTable.'.value')
+                ->orderBy($translationsTable.'.id')
+                ->get([$languagesTable.'.language as locale', $translationsTable.'.group', $translationsTable.'.key', $translationsTable.'.value']);
+        } catch (Throwable $e) {
+            throw new ImportFailed($translationsTable, 'the table can\'t be read ('.$e->getMessage().').');
+        }
+
+        $lines = [];
+        foreach ($rows as $row) {
+            $group = (string) $row->group;
+            $namespace = '*';
+
+            if (str_contains($group, '::')) {
+                [$namespace, $group] = explode('::', $group, 2);
+            }
+
+            if ($group === '' || $group === 'single') {
+                $group = Key::JSON;
+            }
+
+            $lines[] = [(string) $row->locale, $group, $namespace, (string) $row->key, (string) $row->value];
+        }
+
+        return $this->apply($lines, $by);
+    }
+
+    private function setting(string $key, string $default): string
+    {
+        $value = config($key);
+
+        return is_string($value) ? $value : $default;
+    }
+
     private function fromDirectory(string $dir, ?string $only, ?Authenticatable $by): ImportResult
     {
         $lines = [];

@@ -239,6 +239,7 @@ php artisan translations:scan --js --unused        # missing and unused keys
 php artisan translations:scan --create             # add the missing keys to the source language
 php artisan translations:import ~/Downloads/fr.json
 php artisan translations:import --translation-manager   # from barryvdh/laravel-translation-manager
+php artisan translations:import --joedixon               # from joedixon/laravel-translation's database driver
 ```
 
 ### Suggestions
@@ -271,6 +272,30 @@ The package ships [Laravel Boost](https://laravel.com/docs/boost) guidelines in 
 Pull requests are welcome. Clone, `composer install`, then `composer check` runs code style (Pint), static analysis (PHPStan level 8) and the tests, exactly as CI does. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
 The demo and screenshots are built from the package itself: `composer demo` writes the static demo into `build/`, and `demo/screenshots.sh` regenerates `art/`.
+
+## Moving from joedixon/laravel-translation
+
+joedixon/laravel-translation stops at Laravel 10. This package does the same job on Laravel 12 and 13: a browser editor for your lang files, a missing-key scanner, and adding languages.
+
+```
+composer require ruvelo/laravel-translations
+php artisan migrate
+```
+
+- **File driver:** nothing to bring over. Your lang files were the store, and they still are.
+- **Database driver:** before you drop its tables, run `php artisan translations:import --joedixon`. Every string it holds arrives as a pending change: review it under "Pending changes", then `translations:export` writes it into your lang files. The table names come from its `config/translation.php` if that file is still there, otherwise `languages` and `translations`.
+- Then `composer remove joedixon/laravel-translation`, and delete `config/translation.php` and its two tables.
+
+| joedixon/laravel-translation | Here |
+|---|---|
+| The editor at `/languages`, behind the `web` middleware only: anyone who can reach it can edit | `/translations` (`path`), and only users who pass the `translations-edit` gate (see [Who can edit](#who-can-edit)) |
+| `translation:list-missing-translation-keys` | `translations:scan` |
+| `translation:sync-missing-translation-keys` | `translations:scan --create` |
+| `translation:add-language` | "Add a language" on the overview |
+| `translation:add-translation-key` | Add it to the source language's lang file, as usual |
+| `translation:sync-translations` (files ⇄ database) | `translations:import` one way, `translations:export` the other |
+| `scan_paths`, `translation_methods` | `scan.paths`, and the functions listed under [Missing key scanner](#features) |
+| The database driver serving strings from the database | Overrides laid over Laravel's loader, cached per language and file, until you export them |
 
 ## Credits
 
