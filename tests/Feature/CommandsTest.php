@@ -165,6 +165,43 @@ class CommandsTest extends TestCase
         $this->assertSame('Votre facture', Translations::get('fr', 'courier::mail.subject'));
     }
 
+    public function test_import_from_joedixons_database_driver(): void
+    {
+        Schema::create('languages', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('name')->nullable();
+            $table->string('language');
+            $table->timestamps();
+        });
+        Schema::create('translations', function (Blueprint $table) {
+            $table->increments('id');
+            $table->unsignedInteger('language_id');
+            $table->string('group')->nullable();
+            $table->text('key');
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+        DB::table('languages')->insert([['id' => 1, 'language' => 'en'], ['id' => 2, 'language' => 'fr']]);
+        DB::table('translations')->insert([
+            ['language_id' => 2, 'group' => 'billing', 'key' => 'invoice.paid', 'value' => 'Payée'],
+            ['language_id' => 2, 'group' => 'single', 'key' => 'Sign out', 'value' => 'Déconnexion'],
+            // A row from before joedixon named JSON strings "single"
+            ['language_id' => 2, 'group' => null, 'key' => 'Help', 'value' => 'Aide'],
+            ['language_id' => 2, 'group' => 'courier::mail', 'key' => 'subject', 'value' => 'Votre facture'],
+            ['language_id' => 2, 'group' => 'billing', 'key' => 'cancel', 'value' => "Résilier l'abonnement"],
+            ['language_id' => 2, 'group' => 'billing', 'key' => 'refund', 'value' => null],
+        ]);
+
+        $this->artisan('translations:import', ['--joedixon' => true])
+            ->expectsOutputToContain('Imported 4 translations (1 already matched).')
+            ->assertSuccessful();
+
+        $this->assertSame('Payée', Translations::get('fr', 'billing.invoice.paid'));
+        $this->assertSame('Déconnexion', Translations::get('fr', 'Sign out'));
+        $this->assertSame('Aide', Translations::get('fr', 'Help'));
+        $this->assertSame('Votre facture', Translations::get('fr', 'courier::mail.subject'));
+    }
+
     public function test_import_errors(): void
     {
         $this->artisan('translations:import')->expectsOutputToContain('Give a file or folder')->assertFailed();

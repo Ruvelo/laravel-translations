@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
+### Added
+
+- `translations:import --joedixon`: brings in the strings of joedixon/laravel-translation's database driver (its `languages` and `translations` tables, named as in its `config/translation.php` when that file is still there) as pending changes, like `--translation-manager` does for barryvdh/laravel-translation-manager.
+- README: "Moving from joedixon/laravel-translation".
+
 ## [1.1.2] - 2026-10-08
 
 ### Changed
@@ -50,7 +57,8 @@ First release.
 - Laravel Boost guidelines.
 - Ruvelo house style UI: light and dark, no build step, themable through CSS variables, usable inside your own layout.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-translations/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-translations/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Ruvelo/laravel-translations/releases/tag/v1.2.0
 [1.1.2]: https://github.com/Ruvelo/laravel-translations/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/Ruvelo/laravel-translations/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Ruvelo/laravel-translations/compare/v1.0.0...v1.1.0

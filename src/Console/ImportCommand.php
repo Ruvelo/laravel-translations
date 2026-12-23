@@ -18,6 +18,7 @@ class ImportCommand extends Command
         {--group= : For a .php file, the file it belongs to (default: its name)}
         {--translation-manager : Import from barryvdh/laravel-translation-manager\'s ltm_translations table}
         {--table=ltm_translations : The translation manager\'s table}
+        {--joedixon : Import from joedixon/laravel-translation\'s database driver (its languages and translations tables)}
         {--user= : The id of the user to attribute the changes to}';
 
     protected $description = 'Bring translations in as pending changes to review and export';
@@ -28,14 +29,16 @@ class ImportCommand extends Command
         $user = $this->user();
 
         try {
-            if ($this->option('translation-manager')) {
+            if ($this->option('joedixon')) {
+                $result = $importer->fromJoeDixon(by: $user);
+            } elseif ($this->option('translation-manager')) {
                 $result = $importer->fromTranslationManager(is_string($table = $this->option('table')) ? $table : 'ltm_translations', by: $user);
             } elseif (is_string($path) && $path !== '') {
                 $locale = $this->option('locale');
                 $group = $this->option('group');
                 $result = $importer->fromPath($path, is_string($locale) ? $locale : null, is_string($group) ? $group : null, by: $user);
             } else {
-                $this->components->error('Give a file or folder to import, or --translation-manager.');
+                $this->components->error('Give a file or folder to import, or --translation-manager or --joedixon.');
 
                 return self::FAILURE;
             }
