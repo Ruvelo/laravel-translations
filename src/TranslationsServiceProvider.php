@@ -73,6 +73,7 @@ class TranslationsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'translations');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'translations');
 
         View::composer('translations::partials.page', function ($view): void {
             $view->with('pendingCount', count(Translations::pending()));
@@ -126,6 +127,10 @@ class TranslationsServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../resources/views' => resource_path('views/vendor/translations'),
             ], 'translations-views');
+
+            $this->publishes([
+                __DIR__.'/../lang' => $this->app->langPath('vendor/translations'),
+            ], 'translations-lang');
 
             $this->publishesMigrations([
                 __DIR__.'/../database/migrations' => database_path('migrations'),

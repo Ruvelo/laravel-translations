@@ -51,6 +51,7 @@ src/Scanner/                   translations:scan
 src/Import/                    translations:import
 src/Http/                      The editor, the in-context endpoints, and Api/ for the JSON API
 resources/views/               Blade views; the styles live in partials/styles.blade.php
+lang/en/ui.php                 Every string of the editor and the toolbar (src/Support/Ui.php for lines with markup)
 resources/boost/               Laravel Boost guidelines
 demo/                          Halyard's lang files, the demo build script and screenshots
 ```

@@ -33,25 +33,26 @@ final class Placeholders
         $actual = self::placeholders($translation);
 
         foreach (array_diff_key($expected, $actual) as $spelling) {
-            $warnings[] = "Missing {$spelling}, which the source text uses.";
+            $warnings[] = Ui::line('warning_missing', ['placeholder' => $spelling]);
         }
         foreach (array_diff_key($actual, $expected) as $spelling) {
-            $warnings[] = "Adds {$spelling}, which the source text doesn't have.";
+            $warnings[] = Ui::line('warning_adds', ['placeholder' => $spelling]);
         }
 
         $sourceForms = self::forms($source);
         $forms = self::forms($translation);
 
         if (count($sourceForms) > 1 && count($forms) === 1) {
-            $warnings[] = 'The source text has '.count($sourceForms).' plural forms separated by |; this has one.';
+            $warnings[] = Ui::line('warning_plural_count', ['count' => count($sourceForms)]);
         } elseif (count($sourceForms) === 1 && count($forms) > 1) {
-            $warnings[] = 'This has plural forms separated by |, but the source text has none.';
+            $warnings[] = Ui::line('warning_plural_extra');
         } elseif (count($sourceForms) > 1) {
             $sourceRanges = self::ranges($sourceForms);
             $ranges = self::ranges($forms);
             if ($sourceRanges !== [] && $sourceRanges !== $ranges) {
-                $warnings[] = 'The plural ranges differ: the source text uses '.implode(' ', $sourceRanges)
-                    .($ranges === [] ? ', this uses none.' : ', this uses '.implode(' ', $ranges).'.');
+                $warnings[] = $ranges === []
+                    ? Ui::line('warning_ranges_none', ['source' => implode(' ', $sourceRanges)])
+                    : Ui::line('warning_ranges', ['source' => implode(' ', $sourceRanges), 'ranges' => implode(' ', $ranges)]);
             }
         }
 
@@ -59,10 +60,10 @@ final class Placeholders
         $tags = self::tags($translation);
         if ($sourceTags !== $tags) {
             foreach (array_diff_key($sourceTags, $tags) as $tag => $count) {
-                $warnings[] = "Missing the <{$tag}> tag.";
+                $warnings[] = Ui::line('warning_missing_tag', ['tag' => $tag]);
             }
             foreach (array_diff_key($tags, $sourceTags) as $tag => $count) {
-                $warnings[] = "Adds a <{$tag}> tag, which the source text doesn't have.";
+                $warnings[] = Ui::line('warning_adds_tag', ['tag' => $tag]);
             }
         }
 

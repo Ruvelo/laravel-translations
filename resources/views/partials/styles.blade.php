@@ -1,4 +1,4 @@
-<style>
+<style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     /* Ruvelo house style, scoped to .trans so it can't leak into a host layout.
        Override any --trans-* variable to re-theme. */
     .trans {

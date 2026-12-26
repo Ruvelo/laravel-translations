@@ -136,6 +136,7 @@ class CommandsTest extends TestCase
 
     public function test_import_from_the_translation_manager_table(): void
     {
+        $this->changesTheSchema();
         Schema::create('ltm_translations', function (Blueprint $table) {
             $table->id();
             $table->integer('status')->default(0);
@@ -167,6 +168,7 @@ class CommandsTest extends TestCase
 
     public function test_import_from_joedixons_database_driver(): void
     {
+        $this->changesTheSchema();
         Schema::create('languages', function (Blueprint $table) {
             $table->increments('id');
             $table->string('name')->nullable();

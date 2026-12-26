@@ -27,6 +27,8 @@ composer require ruvelo/laravel-translations
 php artisan migrate
 ```
 
+Built to [the Ruvelo Five](https://ruvelo.github.io/#five): compact, correct, clear, complete, customisable.
+
 Then let someone in, for example in your `AppServiceProvider`: `Gate::define('translations-edit', fn ($user) => $user->is_admin);` and open `/translations`. Or click around the [live demo](https://ruvelo.github.io/laravel-translations/) first.
 
 **No dependencies beyond `laravel/framework`.** Translation packages run inside every request of your app, and after the 2026 supply-chain attack on `laravel-lang` release tags, fewer packages in that path is a feature. This one installs nothing else. Machine suggestions use the Laravel AI SDK only if you already have it.
@@ -171,6 +173,12 @@ document.addEventListener('translations:saved', (event) => {
 
 The panel shows the strings for the current `app()->getLocale()`. Keys are recorded by a translator that extends Laravel's; if another package replaces the translator with its own, that one is left alone and the panel has nothing to list (set `in_context.enabled` to `false` to turn the toolbar off entirely).
 
+On `web` pages the toolbar is added to, keys are recorded only for editors: whether someone can edit is asked once per request, when the page first translates something or when it could take the toolbar, so other people's requests cost at most that one check. With `in_context.inject` set to `false`, keys are recorded on every request, as before; add the `translations.toolbar` middleware to your routes to record for editors only there too.
+
+### Content Security Policy
+
+The editor and the toolbar use inline `<script>` and `<style>` tags. With a strict CSP, set a nonce with `Vite::useCspNonce()` (as Laravel's CSP packages do) and every one of them carries it. Without a nonce the markup is as before.
+
 ## Making it look like your app
 
 The views are plain Blade with scoped styles. Publish them and edit as you like:
@@ -180,6 +188,16 @@ php artisan vendor:publish --tag=translations-views
 ```
 
 To render the editor inside your own layout, set `layout` to its view name (e.g. `layouts.app`) and `section` to the section it yields (`content` by default). Extra `<head>` tags go to a `translations-head` stack if your layout has one. Colors are CSS variables (`--trans-accent` and friends) scoped to `.trans` and `.trans-tb`, so they never leak into your pages.
+
+## Translations
+
+The editor, the toolbar and their messages follow the app's locale. They ship in English; to translate them or change a word, publish the strings to `lang/vendor/translations/{locale}/ui.php`:
+
+```
+php artisan vendor:publish --tag=translations-lang
+```
+
+Once published, the editor lists them under `translations::ui` like any other package's strings, so you can translate the editor with the editor. Lines a locale doesn't have fall back to the app's fallback locale.
 
 ## For developers
 

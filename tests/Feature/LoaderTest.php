@@ -129,6 +129,7 @@ class LoaderTest extends TestCase
 
     public function test_the_site_keeps_working_without_the_table(): void
     {
+        $this->changesTheSchema();
         Schema::drop('translations_overrides');
         app('translator')->setLoaded([]);
 
