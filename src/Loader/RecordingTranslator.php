@@ -9,7 +9,9 @@ use Ruvelo\Translations\Support\KeyRecorder;
 
 /**
  * Laravel's translator, remembering which keys the page asked for. That is
- * all it changes: every lookup still goes through the parent.
+ * all it changes: every lookup still goes through the parent. When the
+ * recorder isn't recording (a page seen by someone who can't edit), it is
+ * Laravel's translator and nothing more.
  */
 class RecordingTranslator extends Translator
 {
@@ -29,7 +31,7 @@ class RecordingTranslator extends Translator
      */
     public function get($key, array $replace = [], $locale = null, $fallback = true)
     {
-        if ($this->recorder !== null && is_string($key)) {
+        if ($this->recorder !== null && is_string($key) && $this->recorder->isRecording()) {
             $recorder = $this->recorder;
             $recorder->record($key);
 
@@ -51,7 +53,7 @@ class RecordingTranslator extends Translator
      */
     public function has($key, $locale = null, $fallback = true)
     {
-        if ($this->recorder === null) {
+        if ($this->recorder === null || ! $this->recorder->isRecording()) {
             return parent::has($key, $locale, $fallback);
         }
 

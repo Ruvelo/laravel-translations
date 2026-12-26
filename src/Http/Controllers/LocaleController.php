@@ -22,6 +22,6 @@ class LocaleController
         }
 
         return redirect()->route('translations.editor', $locale)
-            ->with('translations.status', 'Added '.Translations::localeName($locale).'. Everything starts as missing: translate away.');
+            ->with('translations.status', __('translations::ui.locale_added', ['language' => Translations::localeName($locale)]));
     }
 }

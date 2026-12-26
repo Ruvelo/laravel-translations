@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+| The editor's own pages, the in-context toolbar and their messages.
+| Publish with php artisan vendor:publish --tag=translations-lang and edit
+| lang/vendor/translations/{locale}/ui.php.
+*/
+
+return [
+    // Shared
+    'languages' => 'Languages',
+    'pending_changes' => 'Pending changes',
+    'translations' => 'Translations',
+    'source' => 'Source',
+    'missing' => 'Missing',
+    'not_exported' => 'Not exported',
+    'revert' => 'Revert',
+    'save' => 'Save',
+    'edit' => 'Edit',
+    'n_strings' => ':number string|:number strings',
+    'n_missing' => ':number missing',
+    'json' => 'JSON',
+
+    // The layout
+    'footer_export' => 'Edits apply at once. Run :command to write them into your lang files.',
+    'powered_by' => 'Powered by :link by Ruvelo',
+
+    // Languages
+    'index_lede' => ':strings in :languages, written first in :source.',
+    'n_languages' => ':count language|:count languages',
+    'pending_title' => ':count change is not in your lang files yet|:count changes are not in your lang files yet',
+    'pending_body' => 'They already show on the site. Export them to commit: :command',
+    'review_changes' => 'Review changes',
+    'translated_label' => ':language translated',
+    'all_translated' => 'All :number translated',
+    'n_done' => ':translated of :total done',
+    'n_not_exported' => ':count not exported',
+    'add_language' => 'Add a language',
+    'add_language_hint' => 'Its code, as in your lang folder: :examples.',
+    'locale_code' => 'Locale code',
+    'add_language_button' => 'Add language',
+    'tip_in_context_title' => 'Fix text where you see it',
+    'tip_in_context' => 'On any page of your app, turn on :button in the corner. A panel lists every string on that page, ready to edit.',
+    'tip_files_title' => 'Your lang files stay in charge',
+    'tip_files' => 'Edits apply at once without touching the server\'s files. :command writes them into :folder so you can commit them.',
+    'tip_scan_title' => 'Find strings nobody added',
+    'tip_scan' => ':command lists keys your code uses that the source language doesn\'t have yet.',
+
+    // The editor
+    'translated' => 'Translated',
+    'progress' => ':percent% · :missing',
+    'language' => 'Language',
+    'open' => 'Open',
+    'show' => 'Show',
+    'tab_all' => 'All',
+    'tab_warnings' => 'Needs a look',
+    'search_label' => 'Search keys and text',
+    'search_placeholder' => 'Search keys and text…',
+    'file' => 'File',
+    'all_files' => 'All files',
+    'search' => 'Search',
+    'keys_help' => 'Changes save when you leave a field. :enter saves and moves to the next string, :shift+:enter adds a line break, :esc undoes.',
+    'nothing_matches' => 'Nothing matches.',
+    'show_every_string' => 'Show every string',
+    'nothing_missing' => 'Nothing missing.',
+    'nothing_missing_body' => 'Every string in :language is translated.',
+    'nothing_to_export' => 'Nothing to export.',
+    'nothing_to_export_body' => 'The lang files say what the app shows.',
+    'nothing_to_check' => 'Nothing to check.',
+    'nothing_to_check_body' => 'Every translation keeps its placeholders.',
+    'no_strings_yet' => 'No strings yet.',
+    'no_strings_yet_body' => 'Add some to your lang files, or run :command.',
+    'key' => 'Key',
+    'showing' => 'Showing :first–:last of :total',
+    'pages' => 'Pages',
+    'previous' => 'Previous',
+    'next' => 'Next',
+    'not_in_source' => 'Not in :language',
+    'value_label' => ':language for :key',
+    'missing_placeholder' => 'Missing: type the :language text',
+    'suggest' => 'Suggest',
+
+    // Pending changes
+    'changes_lede' => 'Edits made here already show on the site. They\'re not in your lang files until you export them, so they won\'t reach your repository or your other environments until then.',
+    'no_pending_changes' => 'No pending changes.',
+    'no_pending_changes_body' => 'Everything the site shows is in your lang files.',
+    'pick_a_language' => 'Pick a language to translate',
+    'to_export' => ':count change to export|:count changes to export',
+    'export_steps' => 'Run this where your code lives, check the diff, then commit:',
+    'in_the_file' => 'In the file',
+    'not_there_yet' => 'Not there yet',
+    'on_the_site' => 'On the site',
+    'file_changed' => 'The lang file changed after this edit. Check which text is right.',
+
+    // The in-context toolbar
+    'toolbar_title' => 'List the strings on this page and edit them',
+    'edit_translations' => 'Edit translations',
+    'on_this_page' => 'Translations on this page',
+    'in_language' => ':strings in :language',
+    'done' => 'Done',
+    'unknown_locale' => '“:locale” isn\'t one of your languages.',
+    'add_it' => 'Add it',
+    'add_it_body' => ':link to translate this page.',
+    'no_strings_on_page' => 'No strings on this page.',
+    'no_strings_on_page_body' => 'Text shows up here when the page uses :functions.',
+    'filter_strings' => 'Filter strings',
+    'filter_placeholder' => 'Filter by key or text…',
+    'open_in_editor' => 'Open in editor',
+    'all_strings_in' => 'All :language strings',
+
+    // Messages
+    'saving' => 'Saving…',
+    'saved' => 'Saved',
+    'saved_reloading' => 'Saved. Reloading…',
+    'not_saved' => 'That didn’t save. Try again.',
+    'session_expired' => 'Your session expired. Reload the page.',
+    'undone' => 'Undone',
+    'reverting' => 'Reverting…',
+    'back_to_file' => 'Back to the lang file',
+    'drafting' => 'Drafting…',
+    'suggested' => 'Suggested. Check it, then use it or not.',
+    'use_this' => 'Use this',
+    'dismiss' => 'Dismiss',
+    'saved_json' => 'Saved.',
+    'saved_key' => 'Saved “:key”.',
+    'check_it' => 'Check it: :warnings',
+    'reverted_json' => 'Reverted to the lang file.',
+    'reverted_key' => 'Reverted “:key” to the lang file.',
+    'locale_added' => 'Added :language. Everything starts as missing: translate away.',
+
+    // Placeholder checks
+    'warning_missing' => 'Missing :placeholder, which the source text uses.',
+    'warning_adds' => 'Adds :placeholder, which the source text doesn\'t have.',
+    'warning_plural_count' => 'The source text has :count plural forms separated by |; this has one.',
+    'warning_plural_extra' => 'This has plural forms separated by |, but the source text has none.',
+    'warning_ranges' => 'The plural ranges differ: the source text uses :source, this uses :ranges.',
+    'warning_ranges_none' => 'The plural ranges differ: the source text uses :source, this uses none.',
+    'warning_missing_tag' => 'Missing the <:tag> tag.',
+    'warning_adds_tag' => 'Adds a <:tag> tag, which the source text doesn\'t have.',
+];

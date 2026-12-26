@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- The editor, the toolbar, their messages and the placeholder warnings are translatable: `lang/en/ui.php`, published with `--tag=translations-lang` to `lang/vendor/translations/{locale}/ui.php`. English output is unchanged.
+- A CSP nonce on every inline `<script>` and `<style>`, when the app sets one with `Vite::useCspNonce()`.
+- CI on PHP 8.5, weekly, and on MySQL 8.4, MariaDB 11 and PostgreSQL 17.
+
+### Changed
+
+- On `web` pages the toolbar is injected into, keys are recorded only for people who can edit translations. The gate is asked once per request, when the page first translates something or when the response could take the toolbar, and not at all on other requests. Editors see exactly what they saw before. With `in_context.inject` off, keys are recorded on every request, as before.
+- The editor's `<html lang>` and the "edited … ago" times follow the app's locale.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added
@@ -57,7 +70,8 @@ First release.
 - Laravel Boost guidelines.
 - Ruvelo house style UI: light and dark, no build step, themable through CSS variables, usable inside your own layout.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-translations/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-translations/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Ruvelo/laravel-translations/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Ruvelo/laravel-translations/releases/tag/v1.2.0
 [1.1.2]: https://github.com/Ruvelo/laravel-translations/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/Ruvelo/laravel-translations/compare/v1.1.0...v1.1.1

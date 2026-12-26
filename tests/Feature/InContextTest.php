@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ruvelo\Translations\Tests\Feature;
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Ruvelo\Translations\Support\KeyRecorder;
 use Ruvelo\Translations\Tests\TestCase;
@@ -19,6 +20,13 @@ class InContextTest extends TestCase
         $router->middleware('web')->get('/app', fn () => view('app'));
         $router->middleware('web')->get('/data', fn () => ['title' => __('Pay now')]);
         $router->middleware('web')->get('/text', fn () => response(__('Pay now'))->header('Content-Type', 'text/plain'));
+        $router->middleware('web')->post('/form', fn () => view('page'));
+        $router->middleware('web')->get('/plain', fn () => response('no strings')->header('Content-Type', 'text/plain'));
+        $router->middleware('web')->get('/keys', function () {
+            view('page')->render();
+
+            return response()->json(Translations::recordedKeys());
+        });
     }
 
     public function test_the_keys_a_page_uses_are_recorded(): void
@@ -63,6 +71,34 @@ class InContextTest extends TestCase
         $this->get('/invoice')->assertOk();
 
         $this->assertSame([], Translations::recordedKeys());
+    }
+
+    public function test_pages_record_their_keys_only_for_editors(): void
+    {
+        $this->get('/keys')->assertExactJson([]);
+        $this->actingAs($this->user('Tom Reyes'))->get('/keys')->assertExactJson([]);
+
+        $this->actingAs($this->editor())->get('/keys')->assertJsonCount(6);
+    }
+
+    public function test_the_gate_is_asked_once_and_only_when_it_matters(): void
+    {
+        $asked = 0;
+        Gate::define('translations-edit', function () use (&$asked): bool {
+            $asked++;
+
+            return true;
+        });
+        $this->actingAs($this->user('Maya Okafor', translator: true));
+
+        $this->get('/plain')->assertOk();
+        $this->assertSame(0, $asked);
+
+        $this->post('/form')->assertOk()->assertSee('Pay now');
+        $this->assertSame(0, $asked);
+
+        $this->get('/invoice')->assertOk()->assertSee(Toolbar::MARKER, false);
+        $this->assertSame(1, $asked);
     }
 
     public function test_editors_get_the_button_on_every_page(): void

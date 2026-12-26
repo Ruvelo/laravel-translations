@@ -1,5 +1,5 @@
 @include('translations::partials.check')
-<script>
+<script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
 (() => {
     const root = document.getElementById('translations');
     if (!root || root.dataset.ready) return;
@@ -12,6 +12,7 @@
     });
 
     const check = window.RuveloTranslations.check;
+    const t = {{ \Illuminate\Support\Js::from(collect(['saving', 'saved', 'not_saved', 'session_expired', 'undone', 'reverting', 'back_to_file', 'drafting', 'suggested', 'use_this', 'dismiss', 'missing', 'not_exported'])->mapWithKeys(fn ($key) => [$key => __('translations::ui.'.$key)])) }};
 
     const send = async (url, form, method, extra = {}) => {
         const body = new FormData(form);
@@ -26,7 +27,7 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
             const first = data.errors ? Object.values(data.errors)[0] : null;
-            throw new Error((first && first[0]) || data.message || (response.status === 419 ? 'Your session expired. Reload the page.' : 'That didn’t save. Try again.'));
+            throw new Error((first && first[0]) || data.message || (response.status === 419 ? t.session_expired : t.not_saved));
         }
         return data;
     };
@@ -67,24 +68,24 @@
         const showStatus = entry => {
             row.dataset.status = entry.status;
             badge.hidden = entry.status === 'translated';
-            badge.textContent = entry.status === 'missing' ? 'Missing' : 'Not exported';
+            badge.textContent = entry.status === 'missing' ? t.missing : t.not_exported;
             badge.className = 'trans-chip ' + (entry.status === 'missing' ? 'trans-chip--missing' : 'trans-chip--changed');
             revert.hidden = !entry.pending;
-            textarea.placeholder = entry.status === 'missing' ? textarea.placeholder || 'Missing' : '';
+            textarea.placeholder = entry.status === 'missing' ? textarea.placeholder || t.missing : '';
         };
         const live = () => showWarnings(check(textarea.dataset.source || null, textarea.value));
 
         const save = () => {
             if (textarea.value === saved) return Promise.resolve();
             const value = textarea.value;
-            say('Saving…');
+            say(t.saving);
             saving = send(form.action, form, 'PUT', { value })
                 .then(data => {
                     saved = value;
                     showStatus(data.entry);
                     showWarnings(data.entry.warnings || []);
-                    say('Saved', 'saved');
-                    setTimeout(() => { if (state.textContent === 'Saved') say(''); }, 2500);
+                    say(t.saved, 'saved');
+                    setTimeout(() => { if (state.textContent === t.saved) say(''); }, 2500);
                 })
                 .catch(error => say(error.message, 'error'))
                 .finally(() => { saving = null; });
@@ -105,34 +106,34 @@
                 textarea.value = saved;
                 live();
                 autosize(textarea);
-                say('Undone');
+                say(t.undone);
             }
         });
         autosize(textarea);
 
         revert.addEventListener('click', event => {
             event.preventDefault();
-            say('Reverting…');
+            say(t.reverting);
             send(form.getAttribute('action'), form, 'DELETE')
                 .then(data => {
                     textarea.value = saved = data.entry.value ?? '';
                     showStatus(data.entry);
                     showWarnings(data.entry.warnings || []);
                     autosize(textarea);
-                    say('Back to the lang file', 'saved');
+                    say(t.back_to_file, 'saved');
                 })
                 .catch(error => say(error.message, 'error'));
         });
 
         suggest?.addEventListener('click', () => {
-            say('Drafting…');
+            say(t.drafting);
             send(form.dataset.suggest, form, 'POST')
                 .then(data => {
                     say('');
-                    const label = Object.assign(document.createElement('small'), { textContent: 'Suggested. Check it, then use it or not.' });
+                    const label = Object.assign(document.createElement('small'), { textContent: t.suggested });
                     const text = Object.assign(document.createElement('p'), { textContent: data.suggestion });
-                    const use = Object.assign(document.createElement('button'), { type: 'button', className: 'trans-btn trans-btn--small', textContent: 'Use this' });
-                    const dismiss = Object.assign(document.createElement('button'), { type: 'button', className: 'trans-link', textContent: 'Dismiss' });
+                    const use = Object.assign(document.createElement('button'), { type: 'button', className: 'trans-btn trans-btn--small', textContent: t.use_this });
+                    const dismiss = Object.assign(document.createElement('button'), { type: 'button', className: 'trans-link', textContent: t.dismiss });
                     use.addEventListener('click', () => {
                         textarea.value = data.suggestion;
                         suggestion.hidden = true;

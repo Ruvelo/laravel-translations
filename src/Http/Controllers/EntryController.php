@@ -28,12 +28,12 @@ class EntryController
         $entry = Translations::set($locale, $key, (string) $request->input('value', ''), $request->user());
 
         if ($request->expectsJson()) {
-            return response()->json(['entry' => $entry->toArray(), 'message' => 'Saved.']);
+            return response()->json(['entry' => $entry->toArray(), 'message' => __('translations::ui.saved_json')]);
         }
 
-        $message = 'Saved “'.Str::limit($key->full(), 60).'”.';
+        $message = __('translations::ui.saved_key', ['key' => Str::limit($key->full(), 60)]);
         if ($entry->warnings() !== []) {
-            $message .= ' Check it: '.implode(' ', $entry->warnings());
+            $message .= ' '.__('translations::ui.check_it', ['warnings' => implode(' ', $entry->warnings())]);
         }
 
         return $this->back($request, $entry->id())->with('translations.status', $message);
@@ -48,10 +48,10 @@ class EntryController
         $entry = Translations::entry($locale, $key);
 
         if ($request->expectsJson()) {
-            return response()->json(['entry' => $entry->toArray(), 'message' => 'Reverted to the lang file.']);
+            return response()->json(['entry' => $entry->toArray(), 'message' => __('translations::ui.reverted_json')]);
         }
 
-        return $this->back($request, $entry->id())->with('translations.status', 'Reverted “'.Str::limit($key->full(), 60).'” to the lang file.');
+        return $this->back($request, $entry->id())->with('translations.status', __('translations::ui.reverted_key', ['key' => Str::limit($key->full(), 60)]));
     }
 
     private function back(Request $request, string $anchor): RedirectResponse

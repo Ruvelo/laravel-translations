@@ -1,6 +1,6 @@
 {!! $marker !!}
 <div class="trans-tb" id="trans-toolbar">
-<style>
+<style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     /* Scoped to .trans-tb: safe inside any app. Override --trans-* to re-theme. */
     .trans-tb {
         --trans-bg: #ffffff; --trans-subtle: #f8f8fc; --trans-muted: #f0f0f7; --trans-line: #e4e4ef;
@@ -74,38 +74,38 @@
     <form class="trans-tb-toggle" method="post" action="{{ route('translations.edit-mode') }}">
         @csrf
         <input type="hidden" name="on" value="1">
-        <button type="submit" title="List the strings on this page and edit them"><span class="trans-tb-mark" aria-hidden="true">T</span>Edit translations</button>
+        <button type="submit" title="{{ __('translations::ui.toolbar_title') }}"><span class="trans-tb-mark" aria-hidden="true">T</span>{{ __('translations::ui.edit_translations') }}</button>
     </form>
 @else
     <aside class="trans-tb-panel" aria-labelledby="trans-tb-title">
         <div class="trans-tb-head">
             <div>
-                <h2 id="trans-tb-title">Translations on this page</h2>
+                <h2 id="trans-tb-title">{{ __('translations::ui.on_this_page') }}</h2>
                 <p>
-                    {{ count($entries) }} {{ count($entries) === 1 ? 'string' : 'strings' }} in {{ $localeName }}@if ($missing > 0) · <span style="color: var(--trans-danger)">{{ $missing }} missing</span>@endif
+                    {{ __('translations::ui.in_language', ['strings' => trans_choice('translations::ui.n_strings', count($entries), ['number' => count($entries)]), 'language' => $localeName]) }}@if ($missing > 0) · <span style="color: var(--trans-danger)">{{ __('translations::ui.n_missing', ['number' => $missing]) }}</span>@endif
                 </p>
             </div>
             <form method="post" action="{{ route('translations.edit-mode') }}">
                 @csrf
                 <input type="hidden" name="on" value="0">
-                <button type="submit" class="trans-tb-quiet">Done</button>
+                <button type="submit" class="trans-tb-quiet">{{ __('translations::ui.done') }}</button>
             </form>
         </div>
 
         @if (! $knownLocale)
             <div class="trans-tb-empty">
-                <strong>“{{ $locale }}” isn't one of your languages.</strong>
-                <a href="{{ route('translations.index') }}">Add it</a> to translate this page.
+                <strong>{{ \Ruvelo\Translations\Support\Ui::html('unknown_locale', [], ['locale' => $locale]) }}</strong>
+                {{ \Ruvelo\Translations\Support\Ui::html('add_it_body', ['link' => '<a href="'.e(route('translations.index')).'">'.e(__('translations::ui.add_it')).'</a>']) }}
             </div>
         @elseif ($entries === [])
             <div class="trans-tb-empty">
-                <strong>No strings on this page.</strong>
-                Text shows up here when the page uses <code>__()</code>, <code>trans()</code> or <code>@@lang</code>.
+                <strong>{{ __('translations::ui.no_strings_on_page') }}</strong>
+                {{ \Ruvelo\Translations\Support\Ui::html('no_strings_on_page_body', ['functions' => '<code>__()</code>, <code>trans()</code> or <code>@@lang</code>']) }}
             </div>
         @else
             <div class="trans-tb-search" data-trans-tb-js hidden>
-                <label for="trans-tb-filter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Filter strings</label>
-                <input id="trans-tb-filter" type="search" placeholder="Filter by key or text…" autocomplete="off">
+                <label for="trans-tb-filter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ __('translations::ui.filter_strings') }}</label>
+                <input id="trans-tb-filter" type="search" placeholder="{{ __('translations::ui.filter_placeholder') }}" autocomplete="off">
             </div>
             <ol class="trans-tb-list">
                 @foreach ($entries as $entry)
@@ -119,9 +119,9 @@
                             <label for="trans-tb-{{ $entry->id() }}">
                                 <code>{{ $entry->key->full() }}</code>
                                 @if ($entry->isMissing())
-                                    <span class="trans-tb-chip">Missing</span>
+                                    <span class="trans-tb-chip">{{ __('translations::ui.missing') }}</span>
                                 @elseif ($entry->isPending())
-                                    <span class="trans-tb-chip trans-tb-chip--changed">Not exported</span>
+                                    <span class="trans-tb-chip trans-tb-chip--changed">{{ __('translations::ui.not_exported') }}</span>
                                 @endif
                             </label>
                             @if (! $isSource && $entry->source !== null && ! $entry->key->isJson())
@@ -135,9 +135,9 @@
                                 @endforeach
                             </ul>
                             <div class="trans-tb-row">
-                                <a href="{{ route('translations.editor', ['locale' => $locale, 'q' => $entry->key->item]) }}#{{ $entry->id() }}">Open in editor</a>
+                                <a href="{{ route('translations.editor', ['locale' => $locale, 'q' => $entry->key->item]) }}#{{ $entry->id() }}">{{ __('translations::ui.open_in_editor') }}</a>
                                 <span aria-live="polite"></span>
-                                <button type="submit">Save</button>
+                                <button type="submit">{{ __('translations::ui.save') }}</button>
                             </div>
                         </form>
                     </li>
@@ -146,17 +146,18 @@
         @endif
 
         <div class="trans-tb-foot">
-            <a href="{{ route('translations.editor', $locale) }}">All {{ $localeName }} strings</a>
-            <a href="{{ route('translations.changes') }}">Pending changes</a>
+            <a href="{{ route('translations.editor', $locale) }}">{{ __('translations::ui.all_strings_in', ['language' => $localeName]) }}</a>
+            <a href="{{ route('translations.changes') }}">{{ __('translations::ui.pending_changes') }}</a>
         </div>
     </aside>
     @include('translations::partials.check')
-    <script>
+    <script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     (() => {
         const panel = document.getElementById('trans-toolbar');
         if (!panel || panel.dataset.ready) return;
         panel.dataset.ready = '1';
         const check = window.RuveloTranslations.check;
+        const t = {{ \Illuminate\Support\Js::from(['saving' => __('translations::ui.saving'), 'saved' => __('translations::ui.saved'), 'reloading' => __('translations::ui.saved_reloading'), 'failed' => __('translations::ui.not_saved')]) }};
 
         panel.querySelectorAll('[data-trans-tb-js]').forEach(el => { el.hidden = false; });
         const filter = panel.querySelector('#trans-tb-filter');
@@ -179,7 +180,7 @@
             });
             form.addEventListener('submit', async event => {
                 event.preventDefault();
-                state.textContent = 'Saving…';
+                state.textContent = t.saving;
                 state.className = '';
                 try {
                     const response = await fetch(form.action, {
@@ -189,15 +190,15 @@
                         body: new FormData(form),
                     });
                     const data = await response.json().catch(() => ({}));
-                    if (!response.ok) throw new Error(data.message || 'That didn’t save. Try again.');
+                    if (!response.ok) throw new Error(data.message || t.failed);
                     // Apps that re-render without a reload (Livewire, Inertia) can
                     // listen for this event and call preventDefault().
                     const saved = new CustomEvent('translations:saved', { bubbles: true, cancelable: true, detail: { entry: data.entry, textarea } });
                     if (!panel.dispatchEvent(saved)) {
-                        state.textContent = 'Saved';
+                        state.textContent = t.saved;
                         return;
                     }
-                    state.textContent = 'Saved. Reloading…';
+                    state.textContent = t.reloading;
                     // Remember where we were, then show the page with the new text.
                     try { sessionStorage.setItem('trans-tb-focus', textarea.id); sessionStorage.setItem('trans-tb-scroll', panel.querySelector('.trans-tb-list').scrollTop); } catch (e) {}
                     location.reload();
