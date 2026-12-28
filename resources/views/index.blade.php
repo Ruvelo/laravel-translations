@@ -1,4 +1,4 @@
-@extends('translations::'.\Ruvelo\Translations\Translations::layout())
+@extends('translations::layout')
 
 @section('title', __('translations::ui.languages'))
 
@@ -42,11 +42,11 @@
                         @if ($progress->isComplete())
                             <span>{{ __('translations::ui.all_translated', ['number' => number_format($progress->total)]) }}</span>
                         @else
-                            <span class="is-missing">{{ __('translations::ui.n_missing', ['number' => number_format($progress->missing())]) }}</span>
+                            <span class="trans-is-missing">{{ __('translations::ui.n_missing', ['number' => number_format($progress->missing())]) }}</span>
                             <span>{{ __('translations::ui.n_done', ['translated' => number_format($progress->translated), 'total' => number_format($progress->total)]) }}</span>
                         @endif
                         @if ($progress->pending > 0)
-                            <span class="is-changed">{{ trans_choice('translations::ui.n_not_exported', $progress->pending) }}</span>
+                            <span class="trans-is-changed">{{ trans_choice('translations::ui.n_not_exported', $progress->pending) }}</span>
                         @endif
                     </span>
                 </a>

@@ -1,21 +1,22 @@
 {!! $marker !!}
 <div class="trans-tb" id="trans-toolbar">
 <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
-    /* Scoped to .trans-tb: safe inside any app. Override --trans-* to re-theme. */
+    /* Scoped to .trans-tb: safe inside any app. It takes your --ruvelo-* accent, font and radius if you set them; override --trans-* to re-theme. */
     .trans-tb {
         --trans-bg: #ffffff; --trans-subtle: #f8f8fc; --trans-muted: #f0f0f7; --trans-line: #e4e4ef;
         --trans-ink: #16162a; --trans-text-2: #4b4b63; --trans-text-3: #74748b;
-        --trans-accent: #3d4eff; --trans-accent-2: #a78bfa; --trans-accent-ink: #2b38d6; --trans-accent-soft: #eef0ff; --trans-on-accent: #ffffff;
+        --trans-accent: var(--ruvelo-accent, #3d4eff); --trans-accent-2: var(--ruvelo-accent-2, var(--ruvelo-accent, #a78bfa)); --trans-accent-ink: color-mix(in srgb, var(--ruvelo-accent, #2b38d6) 80%, var(--ruvelo-ink, #2b38d6)); --trans-accent-soft: color-mix(in srgb, var(--ruvelo-accent, #eef0ff) 12%, var(--ruvelo-bg, #eef0ff)); --trans-on-accent: var(--ruvelo-on-accent, #ffffff);
         --trans-danger: #e5384f; --trans-danger-soft: #fdecef; --trans-warning: #b26a00; --trans-warning-soft: #fff4e0; --trans-success: #167a4a;
-        --trans-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        --trans-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+        --trans-sans: var(--ruvelo-font, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+        --trans-mono: var(--ruvelo-mono, "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace);
+        --trans-radius: var(--ruvelo-radius, 8px);
         all: initial; display: block; font: 14px/1.5 var(--trans-sans); color: var(--trans-ink); -webkit-font-smoothing: antialiased; color-scheme: light;
     }
     @media (prefers-color-scheme: dark) {
         .trans-tb {
             --trans-bg: #11111c; --trans-subtle: #171725; --trans-muted: #1f1f30; --trans-line: #2a2a3f;
             --trans-ink: #f1f1f8; --trans-text-2: #b6b6cc; --trans-text-3: #8787a3;
-            --trans-accent: #8f9bff; --trans-accent-2: #c4b5fd; --trans-accent-ink: #b3bbff; --trans-accent-soft: #1e2150; --trans-on-accent: #0b0b1a;
+            --trans-accent: var(--ruvelo-accent, #8f9bff); --trans-accent-2: var(--ruvelo-accent-2, var(--ruvelo-accent, #c4b5fd)); --trans-accent-ink: color-mix(in srgb, var(--ruvelo-accent, #b3bbff) 80%, var(--ruvelo-ink, #b3bbff)); --trans-accent-soft: color-mix(in srgb, var(--ruvelo-accent, #1e2150) 12%, var(--ruvelo-bg, #1e2150)); --trans-on-accent: var(--ruvelo-on-accent, #0b0b1a);
             --trans-danger: #ff6b80; --trans-danger-soft: #331520; --trans-warning: #ffc266; --trans-warning-soft: #2e2210; --trans-success: #74d6a2;
             color-scheme: dark;
         }
@@ -26,7 +27,7 @@
     .trans-tb form { margin: 0; }
     .trans-tb a { color: var(--trans-accent); text-decoration: none; }
     .trans-tb a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .trans-tb button { font: 500 13px/1 var(--trans-sans); cursor: pointer; border-radius: 8px; padding: 8px 12px; border: 1px solid var(--trans-accent); background: var(--trans-accent); color: var(--trans-on-accent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--trans-accent) 70%, transparent); }
+    .trans-tb button { font: 500 13px/1 var(--trans-sans); cursor: pointer; border-radius: var(--trans-radius); padding: 8px 12px; border: 1px solid var(--trans-accent); background: var(--trans-accent); color: var(--trans-on-accent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--trans-accent) 70%, transparent); }
     .trans-tb button:hover { background: var(--trans-accent-ink); border-color: var(--trans-accent-ink); }
     .trans-tb .trans-tb-quiet { background: transparent; color: var(--trans-ink); border-color: var(--trans-line); box-shadow: none; }
     .trans-tb .trans-tb-quiet:hover { background: var(--trans-accent-soft); border-color: var(--trans-accent); color: var(--trans-accent-ink); }
@@ -35,14 +36,14 @@
     .trans-tb-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px 10px 10px; border-radius: 999px; font-size: 13px; box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--trans-accent) 80%, transparent); }
     .trans-tb-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, #fff 22%, transparent); font-size: 12px; font-weight: 700; }
 
-    .trans-tb-panel { position: fixed; z-index: 2147483000; top: 12px; right: 12px; bottom: 12px; width: min(27rem, calc(100vw - 24px)); display: flex; flex-direction: column; background: var(--trans-bg); border: 1px solid var(--trans-line); border-radius: 14px; box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--trans-accent) 55%, transparent), 0 2px 8px rgb(0 0 0 / .06); overflow: hidden; }
+    .trans-tb-panel { position: fixed; z-index: 2147483000; top: 12px; right: 12px; bottom: 12px; width: min(27rem, calc(100vw - 24px)); display: flex; flex-direction: column; background: var(--trans-bg); border: 1px solid var(--trans-line); border-radius: calc(var(--trans-radius) * 1.75); box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--trans-accent) 55%, transparent), 0 2px 8px rgb(0 0 0 / .06); overflow: hidden; }
     .trans-tb-panel::before { content: ""; display: block; height: 3px; flex: none; background: linear-gradient(90deg, var(--trans-accent), var(--trans-accent-2)); }
     .trans-tb-head { display: flex; align-items: start; gap: 12px; padding: 14px 16px 12px; border-bottom: 1px solid var(--trans-line); }
     .trans-tb-head h2 { all: unset; display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--trans-ink); }
     .trans-tb-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--trans-text-3); }
     .trans-tb-head form { margin-left: auto; }
     .trans-tb-search { padding: 10px 16px; border-bottom: 1px solid var(--trans-line); background: var(--trans-subtle); }
-    .trans-tb input[type=search], .trans-tb textarea { display: block; width: 100%; font: 13.5px/1.5 var(--trans-sans); color: var(--trans-ink); background: var(--trans-bg); border: 1px solid var(--trans-line); border-radius: 8px; padding: 7px 10px; margin: 0; }
+    .trans-tb input[type=search], .trans-tb textarea { display: block; width: 100%; font: 13.5px/1.5 var(--trans-sans); color: var(--trans-ink); background: var(--trans-bg); border: 1px solid var(--trans-line); border-radius: var(--trans-radius); padding: 7px 10px; margin: 0; }
     .trans-tb input[type=search]:focus, .trans-tb textarea:focus { outline: none; border-color: var(--trans-accent); box-shadow: 0 0 0 3px var(--trans-accent-soft); }
     .trans-tb textarea { min-height: 38px; resize: vertical; field-sizing: content; }
     .trans-tb-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; overscroll-behavior: contain; }
@@ -54,11 +55,11 @@
     .trans-tb-source::before { content: attr(data-label) " · "; font-weight: 500; }
     .trans-tb-chip { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 500; line-height: 1.6; background: var(--trans-danger-soft); color: var(--trans-danger); }
     .trans-tb-chip--changed { background: var(--trans-warning-soft); color: var(--trans-warning); }
-    .trans-tb-warnings { list-style: none; margin: 6px 0 0; padding: 6px 9px; border-radius: 8px; background: var(--trans-warning-soft); color: var(--trans-warning); font-size: 12px; }
+    .trans-tb-warnings { list-style: none; margin: 6px 0 0; padding: 6px 9px; border-radius: var(--trans-radius); background: var(--trans-warning-soft); color: var(--trans-warning); font-size: 12px; }
     .trans-tb-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; }
     .trans-tb-row a { color: var(--trans-text-3); margin-right: auto; }
     .trans-tb-row span { color: var(--trans-text-3); }
-    .trans-tb-row span.is-error { color: var(--trans-danger); }
+    .trans-tb-row span.trans-is-error { color: var(--trans-danger); }
     .trans-tb-row button { padding: 6px 10px; font-size: 12px; }
     .trans-tb-item:not(:focus-within) .trans-tb-row button { background: transparent; color: var(--trans-text-2); border-color: var(--trans-line); box-shadow: none; }
     .trans-tb-empty { padding: 28px 18px; color: var(--trans-text-3); font-size: 13px; text-align: center; }
@@ -204,7 +205,7 @@
                     location.reload();
                 } catch (error) {
                     state.textContent = error.message;
-                    state.className = 'is-error';
+                    state.className = 'trans-is-error';
                 }
             });
         });

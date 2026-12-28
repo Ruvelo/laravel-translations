@@ -204,13 +204,13 @@ class EditorTest extends TestCase
         $this->get('/translations/ar')->assertOk()->assertSee('dir="rtl"', false);
     }
 
-    public function test_the_editor_can_use_the_apps_layout(): void
+    public function test_a_config_published_before_still_puts_the_editor_in_the_apps_layout(): void
     {
         config()->set('translations.layout', 'host');
         file_put_contents($this->lang.'/../host.blade.php', '<html><body><nav>Halyard</nav>@yield("content")</body></html>');
         app('view')->addLocation(dirname($this->lang));
 
-        $this->get('/translations')->assertOk()->assertSee('<nav>Halyard</nav>', false)->assertSee('class="trans"', false);
+        $this->get('/translations')->assertOk()->assertSeeInOrder(['<nav>Halyard</nav>', 'ruvelo-translations--embedded', 'trans-bar'], false);
     }
 
     public function test_languages_show_round_flags(): void
