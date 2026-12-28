@@ -116,8 +116,9 @@ php artisan vendor:publish --tag=translations-config
 | `domain` | `null` | Serve the editor on its own (sub)domain |
 | `middleware` | `['web']` | Applied to every route (the gate is always checked) |
 | `flags` | `[]` | Map a locale to another round flag (`'en' => 'en-us'`), or `false` to hide flags |
-| `layout` | `null` | A view to render inside, e.g. `layouts.app` |
-| `section` | `content` | The section of that layout to fill |
+| `layout.view` | `null` (`TRANSLATIONS_LAYOUT`) | Your layout to sit inside, e.g. `layouts.app`: see [Making it look like your app](#making-it-look-like-your-app) |
+| `layout.section` | `content` (`TRANSLATIONS_SECTION`) | The section of that layout to fill |
+| `layout.head_section` | `null` (`TRANSLATIONS_HEAD_SECTION`) | A section in your `<head>` for the styles |
 | `per_page` | `50` | Strings per page in the editor |
 | `in_context.enabled` | `true` | Record the keys each page uses; the toolbar |
 | `in_context.inject` | `true` | Add the toolbar to every HTML page in the `web` group |
@@ -181,13 +182,36 @@ The editor and the toolbar use inline `<script>` and `<style>` tags. With a stri
 
 ## Making it look like your app
 
-The views are plain Blade with scoped styles. Publish them and edit as you like:
+Two lines in `.env` put the editor inside your own layout, under your header and above your footer:
 
 ```
-php artisan vendor:publish --tag=translations-views
+TRANSLATIONS_LAYOUT=layouts.app
+TRANSLATIONS_SECTION=content
 ```
 
-To render the editor inside your own layout, set `layout` to its view name (e.g. `layouts.app`) and `section` to the section it yields (`content` by default). Extra `<head>` tags go to a `translations-head` stack if your layout has one. Colors are CSS variables (`--trans-accent` and friends) scoped to `.trans` and `.trans-tb`, so they never leak into your pages.
+`TRANSLATIONS_LAYOUT` is your Blade layout and `TRANSLATIONS_SECTION` the section it prints the page in (`content` by default). The editor's styles are printed at the top of the editor; set `TRANSLATIONS_HEAD_SECTION=head` to put them in your layout's `<head>` section instead. Page titles go in your layout's `title` section, and a `noindex` tag in a `translations-head` stack if your layout has one. If your layout itself fails to render, the editor is shown on its own instead.
+
+Then give it your colours, once, in your own CSS:
+
+```css
+:root {
+    --ruvelo-bg: var(--your-background);
+    --ruvelo-ink: var(--your-text);
+    --ruvelo-line: var(--your-borders);
+    --ruvelo-muted: var(--your-secondary-text);
+    --ruvelo-accent: var(--your-brand);
+    --ruvelo-on-accent: #fff;            /* text on the accent */
+    --ruvelo-font: var(--your-font);
+    --ruvelo-mono: var(--your-code-font);
+    --ruvelo-radius: 10px;
+}
+```
+
+Point them at your own variables and the editor follows your dark mode, whatever switches it; the [toolbar](#editing-in-context) on your pages takes the accent, font and radius too. Every one is optional; the rest of the editor's shades are worked out from them. The editor doesn't change your page: its rules only apply inside `.ruvelo-translations` and carry no extra weight, so any rule of yours wins (`.ruvelo-translations h1 { … }`).
+
+These settings are shared by every Ruvelo package with pages: `RUVELO_LAYOUT`, `RUVELO_SECTION` and `RUVELO_HEAD_SECTION` work for all of them, and the `TRANSLATIONS_*` ones override them for the editor alone. Nothing is copied into your app, so updates keep working.
+
+Without `TRANSLATIONS_LAYOUT` the editor is a page of its own in the Ruvelo house style, light or dark with the system. To change it beyond that, publish the views (`php artisan vendor:publish --tag=translations-views`) and edit them in `resources/views/vendor/translations`; you then keep them up to date yourself.
 
 ## Translations
 

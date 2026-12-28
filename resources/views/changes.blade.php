@@ -1,4 +1,4 @@
-@extends('translations::'.\Ruvelo\Translations\Translations::layout())
+@extends('translations::layout')
 
 @section('title', __('translations::ui.pending_changes'))
 
@@ -42,7 +42,7 @@
                                 <div>
                                     <span class="trans-diff-label">{{ __('translations::ui.in_the_file') }}</span>
                                     @if ($entry->file === null)
-                                        <del class="is-none">{{ __('translations::ui.not_there_yet') }}</del>
+                                        <del class="trans-is-none">{{ __('translations::ui.not_there_yet') }}</del>
                                     @else
                                         <del>{{ $entry->file }}</del>
                                     @endif
@@ -71,10 +71,10 @@
                                     <time datetime="{{ $entry->override->updated_at->toIso8601String() }}">{{ $entry->override->updated_at->copy()->locale(app()->getLocale())->diffForHumans() }}</time>
                                 @endif
                                 @if ($entry->fileChangedSinceEdit())
-                                    <span class="is-warning">{{ __('translations::ui.file_changed') }}</span>
+                                    <span class="trans-is-warning">{{ __('translations::ui.file_changed') }}</span>
                                 @endif
                                 @foreach ($entry->warnings() as $warning)
-                                    <span class="is-warning">{{ $warning }}</span>
+                                    <span class="trans-is-warning">{{ $warning }}</span>
                                 @endforeach
                             </div>
                         </li>

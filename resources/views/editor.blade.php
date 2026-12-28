@@ -1,4 +1,4 @@
-@extends('translations::'.\Ruvelo\Translations\Translations::layout())
+@extends('translations::layout')
 
 @section('title', $localeName)
 

@@ -363,11 +363,34 @@ final class Translations
     }
 
     /**
+     * Your layout, when the editor sits inside one. A config published
+     * before has `layout` as the view name and `section` beside it.
+     *
+     * @return array{view: ?string, section: string, head_section: ?string}
+     */
+    public static function hostLayout(): array
+    {
+        $layout = config('translations.layout');
+
+        if (! is_array($layout)) {
+            $layout = ['view' => $layout, 'section' => config('translations.section')];
+        }
+
+        return [
+            'view' => is_string($layout['view'] ?? null) && $layout['view'] !== '' ? $layout['view'] : null,
+            'section' => is_string($layout['section'] ?? null) && $layout['section'] !== '' ? $layout['section'] : 'content',
+            'head_section' => is_string($layout['head_section'] ?? null) && $layout['head_section'] !== '' ? $layout['head_section'] : null,
+        ];
+    }
+
+    /**
+     * For views published before: every page now extends `layout`.
+     *
      * @return 'layout'|'embedded'
      */
     public static function layout(): string
     {
-        return config('translations.layout') ? 'embedded' : 'layout';
+        return self::hostLayout()['view'] !== null ? 'embedded' : 'layout';
     }
 
     public static function catalogue(): Catalogue

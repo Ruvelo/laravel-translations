@@ -59,7 +59,7 @@
 
         const say = (text, kind = '') => {
             state.textContent = text;
-            state.className = 'trans-state' + (kind ? ' is-' + kind : '');
+            state.className = 'trans-state' + (kind ? ' trans-is-' + kind : '');
         };
         const showWarnings = warnings => {
             list.replaceChildren(...warnings.map(w => Object.assign(document.createElement('li'), { textContent: w })));
@@ -92,9 +92,9 @@
             return saving;
         };
 
-        textarea.addEventListener('input', () => { live(); autosize(textarea); if (state.classList.contains('is-error')) say(''); });
-        textarea.addEventListener('focus', () => row.classList.add('is-focus'));
-        textarea.addEventListener('blur', () => { row.classList.remove('is-focus'); save(); });
+        textarea.addEventListener('input', () => { live(); autosize(textarea); if (state.classList.contains('trans-is-error')) say(''); });
+        textarea.addEventListener('focus', () => row.classList.add('trans-is-focus'));
+        textarea.addEventListener('blur', () => { row.classList.remove('trans-is-focus'); save(); });
         textarea.addEventListener('keydown', event => {
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
                 event.preventDefault();

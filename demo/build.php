@@ -163,7 +163,7 @@ $demoScript = '<script src="/'.PATH.'/assets/demo.js" defer></script>';
 $write = function (string $root, string $path, string $html, bool $withBanner = true) use ($banner, $demoScript): void {
     $html = preg_replace('/<\/head>/', $demoScript.'</head>', $html, 1) ?? $html;
     if ($withBanner) {
-        $html = preg_replace('/<body( class="trans")?>/', '$0'.$banner, $html, 1) ?? $html;
+        $html = preg_replace('/<body( class="ruvelo-translations")?>/', '$0'.$banner, $html, 1) ?? $html;
     }
     $file = $root.'/'.($path === '' ? '' : rawurldecode($path).'/').'index.html';
     is_dir(dirname($file)) || mkdir(dirname($file), 0777, true);
@@ -194,7 +194,7 @@ copy(__DIR__.'/demo.js', $site.'/assets/demo.js');
 if ($shots !== null) {
     // Put the caret in the row with the placeholder warning, so the shot
     // shows the editor as someone uses it.
-    $focus = fn (string $key) => '<script>addEventListener("load",()=>{const t=document.querySelector("#'.Translations::entry('fr', $key)->id().' textarea");t.closest("tr").classList.add("is-focus")})</script>';
+    $focus = fn (string $key) => '<script>addEventListener("load",()=>{const t=document.querySelector("#'.Translations::entry('fr', $key)->id().' textarea");t.closest("tr").classList.add("trans-is-focus")})</script>';
 
     foreach ([
         'overview' => $fetch('', $maya),

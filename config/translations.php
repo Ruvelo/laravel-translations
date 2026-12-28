@@ -110,19 +110,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Layout
+    | Your layout
     |--------------------------------------------------------------------------
     |
-    | null uses the package's own page. Set a view name (e.g. 'layouts.app')
-    | to render inside your app's layout instead: the editor fills the
-    | `section` you name, and pushes its <head> tags to a `translations-head`
-    | stack if your layout has one.
+    | By default the editor is a page of its own. Name one of your layouts
+    | (e.g. `layouts.app`) and it sits inside that layout's `section`, under
+    | your header and above your footer. Its styles go in `head_section` if
+    | you name one, else at the top of the editor. It takes your colours from
+    | the --ruvelo-* CSS variables (see the README). The RUVELO_* settings
+    | are shared by every Ruvelo package with pages.
     |
     */
 
-    'layout' => null,
-
-    'section' => 'content',
+    'layout' => [
+        'view' => env('TRANSLATIONS_LAYOUT', env('RUVELO_LAYOUT')),
+        'section' => env('TRANSLATIONS_SECTION', env('RUVELO_SECTION', 'content')),
+        'head_section' => env('TRANSLATIONS_HEAD_SECTION', env('RUVELO_HEAD_SECTION')),
+    ],
 
     'per_page' => 50,
 

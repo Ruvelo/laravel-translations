@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- The editor can sit inside your own layout, in your colours, with no views to publish: `TRANSLATIONS_LAYOUT` and `TRANSLATIONS_SECTION` (or the shared `RUVELO_LAYOUT` and `RUVELO_SECTION`) name your layout and its section, `TRANSLATIONS_HEAD_SECTION` puts the styles in your `<head>`, and the `--ruvelo-*` CSS variables carry your colours, font and radius. A layout that fails to render falls back to the editor's own page. The toolbar takes the same accent, font and radius. Without them nothing changes.
+
+### Changed
+
+- The `layout` and `section` settings are now `layout.view` and `layout.section`. A config file you published before keeps working as it is.
+- Inside your layout the editor takes your colours from the `--ruvelo-*` variables (the house colours when you set none) and no longer follows the system's dark mode on its own: point the variables at your own to follow yours.
+- The pages' wrapper class is `ruvelo-translations` (was `trans`), and the state classes start with `trans-` too (`trans-is-missing`, `trans-is-focus`…), so your own styles for common names like `.is-error` don't reach them. Views you published keep working: they carry their own copy of the styles.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added
@@ -70,7 +82,8 @@ First release.
 - Laravel Boost guidelines.
 - Ruvelo house style UI: light and dark, no build step, themable through CSS variables, usable inside your own layout.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-translations/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-translations/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Ruvelo/laravel-translations/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Ruvelo/laravel-translations/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Ruvelo/laravel-translations/releases/tag/v1.2.0
 [1.1.2]: https://github.com/Ruvelo/laravel-translations/compare/v1.1.1...v1.1.2
